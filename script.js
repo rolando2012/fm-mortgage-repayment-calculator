@@ -22,6 +22,7 @@ const formtoLibras = new Intl.NumberFormat('en-GB',{
 
 form.addEventListener('submit', calculation);
 clear.addEventListener('click', clearAll);
+form.addEventListener('input', cleanError);
 
 function calculation(e){
     e.preventDefault();
@@ -35,7 +36,8 @@ function calculation(e){
     ];
 
     if(!validations.every(v=>v===true)){
-        form.querySelector('[aria-invalid="true"] input, [aria-invalid="true"]')?.focus();
+        const firstInvalid = form.querySelector('input[aria-invalid="true"]') || form.querySelector('[aria-invalid="true"] input');
+        firstInvalid?.focus();
         return;
     }
     calculationResult(data);
@@ -113,4 +115,12 @@ function clearAll(){
     resultCompleted.hidden = true;
     resultP.textContent = '';
     resultT.textContent = '';
+}
+
+function cleanError(e){
+    const target = e.target.type === 'radio' ? typeSet : e.target;
+    if (target.getAttribute('aria-invalid') === 'true') {
+        const error = document.querySelector(`#${target.getAttribute('aria-describedby')}`);
+        setError(target, error, false);
+    }
 }
