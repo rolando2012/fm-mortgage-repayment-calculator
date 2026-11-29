@@ -8,6 +8,16 @@ const rateError = document.querySelector('#rate-error');
 const typeSet = document.querySelector('.calculator__type');
 const typeError = document.querySelector('#type-error');
 
+const resultEmpty = document.querySelector('.result__empty');
+const resultCompleted = document.querySelector('.result__completed');
+const resultP = document.querySelector('.result__repayment');
+const resultT = document.querySelector('.result__term');
+
+const formtoLibras = new Intl.NumberFormat('en-GB',{
+    style: 'currency',
+    currency: 'GBP'
+});
+
 form.addEventListener('submit', calculation);
 
 function calculation(e){
@@ -25,10 +35,43 @@ function calculation(e){
         form.querySelector('[aria-invalid="true"] input, [aria-invalid="true"]')?.focus();
         return;
     }
+    calculationResult(data);
+}
+
+function calculationResult(data){
+    const p = Number(data.get('amount'));
+    const interest = Number(data.get('rate'));
+    const term = Number(data.get('term'));
+    
+    const r = interest / (100*12);
+    const n = term * 12;
+
+    if(data.get('type') === 'repayment') repayment(p, r, n);
+    else interestOnly(p, r, n);
+}
+
+function repayment(p, r, n){
+    const factor = (1+r)**n;
+    const m = p * ((r*factor)/(factor-1));
+    const total = m * n;
+    showResult(m, total);
+}
+
+function interestOnly(p, r, n){
+    const m = p * r;
+    const total = (m*n)+p;
+    showResult(m, total);
+}
+
+function showResult(m, total){
+    resultEmpty.hidden = true;
+    resultCompleted.hidden = false;
+    resultP.textContent = formtoLibras.format(m);
+    resultT.textContent = formtoLibras.format(total);
 }
 
 function validationNumber(data, value, input, error){
-    const inputValue = data.get(value).trim();
+    const inputValue = data.get(value)?.trim() ?? '';
     if(inputValue === '' || isNaN(inputValue) || Number(inputValue) <= 0){
         setError(input, error, true);
         return false;
