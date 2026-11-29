@@ -13,12 +13,15 @@ const resultCompleted = document.querySelector('.result__completed');
 const resultP = document.querySelector('.result__repayment');
 const resultT = document.querySelector('.result__term');
 
+const clear = document.querySelector('.calculator__clear');
+
 const formtoLibras = new Intl.NumberFormat('en-GB',{
     style: 'currency',
     currency: 'GBP'
 });
 
 form.addEventListener('submit', calculation);
+clear.addEventListener('click', clearAll);
 
 function calculation(e){
     e.preventDefault();
@@ -95,4 +98,19 @@ function validation(data, value, input, error){
 function setError(input, error, hasError){
     input.setAttribute('aria-invalid', String(hasError));
     error.hidden = !hasError;
+}
+
+function clearAll(){
+    form.reset();
+
+    setError(amount, amountError, false);
+    setError(term, termError, false);
+    setError(rate, rateError, false);
+    setError(typeSet, typeError, false);
+    amount.focus();
+
+    resultEmpty.hidden = false;
+    resultCompleted.hidden = true;
+    resultP.textContent = '';
+    resultT.textContent = '';
 }
